@@ -1,0 +1,56 @@
+# Job Hunter workspace settings. Every skill reads this file first.
+
+enabled: true            # kill switch: false => every skill no-ops immediately
+
+paths:
+  workspace: C:\Users\pwilk\job-hunter
+  database: C:\Users\pwilk\job-hunter\data\jobs.db
+  career_profile: C:\Users\pwilk\job-hunter\profile\career-profile.yaml
+  base_resume: C:\Users\pwilk\job-hunter\resume\base-resume.md
+  tailored_output_dir: C:\Users\pwilk\job-hunter\data\tailored
+
+matching:
+  approval_threshold: 80   # score >= this => prepare materials + request approval
+  archive_below: 50        # score < this => archive silently (still recorded)
+
+limits:
+  max_new_jobs_per_scan: 25
+  max_prepared_per_day: 10      # don't flood the approval queue
+  max_submissions_per_day: 10   # even with approvals, cap daily submissions
+
+# assisted: agent fills the entire application, then stops on the review page
+#           and hands the browser to Phillip to inspect and click submit.
+# auto:     agent clicks submit itself after approval.
+submission_mode: assisted
+
+discovery:
+  # Sources job-scout may READ. Aggregators are discovery-only (their terms
+  # prohibit automated applying): find the company's own posting and link that.
+  boards:
+    - https://www.indeed.com/                 # discovery-only; Phillip is signed in — read-only use of his session is OK, NEVER Indeed Apply
+    - https://www.linkedin.com/jobs/          # discovery-only, public pages only, never signed-in automation, never Easy Apply
+    - https://www.ziprecruiter.com/           # discovery-only, never 1-Click Apply
+    - https://www.glassdoor.com/              # discovery-only; good for salary/company research
+    - https://hnhiring.com/
+    - https://weworkremotely.com/
+    - https://otta.com/
+  ats_allowed_for_apply:
+    - workday
+    - greenhouse
+    - lever
+    - ashby
+    - icims
+    - smartrecruiters
+    - company career site (first-party)
+
+search_queries:
+  - Principal AI Engineer
+  - Senior AI Engineer
+  - Generative AI Engineer
+  - Senior Data Scientist
+  - Applied AI Engineer
+  - AI Solutions Architect
+
+notifications:
+  telegram: true           # approval cards + daily report via OpenClaw telegram channel
+  daily_report_time: "20:00"

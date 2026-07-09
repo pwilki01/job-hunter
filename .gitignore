@@ -1,0 +1,36 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+bridge/.env.local
+
+# Local data (may contain job applications / PII)
+data/jobs.db
+data/jobs.db-*
+data/tailored/
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# One-off personal automation (not part of job-hunter product)
+data/upload_*.py
+data/github_*.py
+data/finish_gravatar*.py
+data/update_linkedin*.py
+data/gravatar_debug.py
+data/screenshot_*.py
+data/make_avatar.py
+data/push_github_profile.py
+data/list_repos.py
+data/github-profile-README.md

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Hunter</title>
+<style>
+  :root {
+    --bg: #0f1218; --panel: #171c26; --panel2: #1e2532; --text: #e6e9ef;
+    --muted: #8b93a7; --accent: #5eead4; --amber: #fbbf24; --red: #f87171;
+    --green: #4ade80; --blue: #60a5fa; --border: #2a3242;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; padding: 24px; }
+  h1 { font-size: 20px; letter-spacing: .5px; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+  .counts { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+  .count { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 18px; min-width: 110px; }
+  .count .n { font-size: 22px; font-weight: 600; }
+  .count .l { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 26px 0 10px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; }
+  .card.pending { border-left: 3px solid var(--amber); }
+  .row1 { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .score { font-weight: 700; color: var(--accent); font-size: 17px; }
+  .title { font-weight: 600; font-size: 16px; }
+  .company { color: var(--muted); }
+  .meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .actions { margin-top: 12px; display: flex; gap: 8px; }
+  button { border: 0; border-radius: 8px; padding: 7px 16px; font-weight: 600; cursor: pointer; font-size: 13px; }
+  .apply { background: var(--green); color: #06220f; }
+  .skip { background: var(--panel2); color: var(--text); border: 1px solid var(--border); }
+  .view { background: var(--blue); color: #071a33; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 14px; }
+  th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .8px; }
+  tr:last-child td { border-bottom: 0; }
+  .badge { padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .b-applied { background: #16311f; color: var(--green); }
+  .b-interview { background: #17253c; color: var(--blue); }
+  .b-rejected { background: #3b1a1a; color: var(--red); }
+  .b-pending_approval { background: #3a2f12; color: var(--amber); }
+  .b-default { background: var(--panel2); color: var(--muted); }
+  .empty { color: var(--muted); padding: 18px; background: var(--panel); border-radius: 12px; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 12px; max-width: 720px; width: 90%; padding: 22px; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog h3 { margin-bottom: 8px; }
+  dialog pre { background: var(--panel2); padding: 12px; border-radius: 8px; white-space: pre-wrap; font-size: 13px; margin: 8px 0; }
+  .close { float: right; }
+</style>
+</head>
+<body>
+  <h1>Job Hunter</h1>
+  <div class="sub">Semi-automated pipeline &middot; nothing submits without your approval &middot; refreshes every 30s</div>
+
+  <div class="counts" id="counts"></div>
+
+  <h2>Pending approval</h2>
+  <div id="pending"></div>
+
+  <h2>Pipeline</h2>
+  <div id="pipeline"></div>
+
+  <dialog id="detail"></dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  return r.json();
+}
+
+function salary(j) {
+  if (!j.salary_min && !j.salary_max) return "";
+  const f = (n) => n ? "$" + Math.round(n / 1000) + "k" : "?";
+  return ` \u00b7 ${f(j.salary_min)}\u2013${f(j.salary_max)}`;
+}
+
+async function refresh() {
+  const [counts, rows] = await Promise.all([api("/api/counts"), api("/api/pipeline")]);
+
+  $("counts").innerHTML = counts.length
+    ? counts.map(c => `<div class="count"><div class="n">${c.n}</div><div class="l">${esc(c.status)}</div></div>`).join("")
+    : `<div class="empty">No jobs tracked yet. The scout runs at 7:00, 12:00 and 18:00 — or ask the agent to "run a job scan now".</div>`;
+
+  const pending = rows.filter(r => r.status === "pending_approval");
+  $("pending").innerHTML = pending.length ? pending.map(j => `
+    <div class="card pending">
+      <div class="row1">
+        <span class="score">${j.match_score ?? "?"}%</span>
+        <span class="title">${esc(j.title)}</span>
+        <span class="company">${esc(j.company)}</span>
+      </div>
+      <div class="meta">${esc(j.location || "")}${j.remote ? " \u00b7 remote" : ""}${salary(j)}</div>
+      <div class="actions">
+        <button class="apply" onclick="act(${j.id}, 'approve')">Approve &amp; apply</button>
+        <button class="skip" onclick="act(${j.id}, 'skip')">Skip</button>
+        <button class="view" onclick="detail(${j.id})">Details</button>
+      </div>
+    </div>`).join("")
+    : `<div class="empty">Nothing waiting on you.</div>`;
+
+  const rest = rows.filter(r => r.status !== "pending_approval");
+  $("pipeline").innerHTML = rest.length ? `
+    <table><thead><tr><th>Score</th><th>Role</th><th>Company</th><th>Status</th><th>Found</th><th></th></tr></thead>
+    <tbody>${rest.map(j => `
+      <tr>
+        <td>${j.match_score ?? ""}</td>
+        <td>${esc(j.title)}</td>
+        <td>${esc(j.company)}</td>
+        <td><span class="badge b-${["applied","interview","rejected","pending_approval"].includes(j.status) ? j.status : "default"}">${esc(j.status)}</span></td>
+        <td>${esc((j.found_at || "").slice(0, 10))}</td>
+        <td><button class="view" onclick="detail(${j.id})">Details</button></td>
+      </tr>`).join("")}</tbody></table>`
+    : `<div class="empty">Pipeline is empty.</div>`;
+}
+
+async function act(id, action) {
+  if (action === "approve" && !confirm("Approve — the agent will submit this application via the company ATS. Continue?")) return;
+  await api(`/api/${action}/${id}`, { method: "POST" });
+  refresh();
+}
+
+async function detail(id) {
+  const j = await api(`/api/job/${id}`);
+  let reasons = "";
+  try {
+    const r = JSON.parse(j.match_reasons || "{}");
+    reasons = `<pre><b>Strengths</b>\n${(r.strengths||[]).map(s=>"\u2022 "+esc(s)).join("\n")}\n\n<b>Weaknesses</b>\n${(r.weaknesses||[]).map(s=>"\u2022 "+esc(s)).join("\n")}</pre>`;
+  } catch {}
+  const answers = (j.answers || []).map(a =>
+    `<pre><b>Q:</b> ${esc(a.question)}\n<b>A:</b> ${esc(a.answer)}\n<i>evidence: ${esc(a.evidence_ids)}</i></pre>`).join("");
+  $("detail").innerHTML = `
+    <button class="skip close" onclick="$('detail').close()">Close</button>
+    <h3>${esc(j.title)} \u2014 ${esc(j.company)}</h3>
+    <div class="meta">${esc(j.location || "")}${salary(j)} \u00b7 score ${j.match_score ?? "?"} \u00b7 status ${esc(j.status)}</div>
+    ${j.apply_url ? `<div class="meta">Apply URL: <a style="color:var(--blue)" href="${esc(j.apply_url)}" target="_blank">${esc(j.apply_url)}</a></div>` : ""}
+    ${reasons}
+    ${answers ? "<h3>Prepared answers</h3>" + answers : ""}`;
+  $("detail").showModal();
+}
+
+refresh();
+setInterval(refresh, 30000);
+</script>
+</body>
+</html>
