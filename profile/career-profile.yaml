@@ -2,7 +2,7 @@
 #
 # Single source of truth for every agent in the job-hunter workspace.
 # HARD RULE: no agent may claim experience that does not map to an item in
-# this file. Seeded from Phillip_Wilkins_Resume_AI_Solutions_GenAI (May 2026).
+# this file. Kept in sync with resume-craft build_resume.py via sync_resume.py.
 
 candidate:
   name: Phillip Wilkins
@@ -28,7 +28,7 @@ target_roles:
   - Full-Stack AI Engineer
 
 preferences:
-  remote: preferred          # TODO: confirm hybrid/onsite radius around Louisville
+  remote: preferred
   min_base_salary_usd: 140000
   locations: ["Louisville, KY", "Remote (US)"]
   company_stage: any
@@ -85,7 +85,6 @@ skills:
     - C# / .NET / OData
     - pytest / Vitest / Testing Library
 
-# Every application answer MUST cite at least one evidence item below by id.
 experience_evidence:
   genai:
     - id: genai-llm-apis
@@ -109,6 +108,13 @@ experience_evidence:
         Built AI-agent workflows including directive-driven agent escalation
         (App Guardian) and multi-agent orchestration patterns with Semantic
         Kernel; MCP server tooling for local AI/dev workflows.
+    - id: genai-accelerator-expert
+      summary: Accelerator Expert GenAI assistant at Microsoft scale
+      details: >
+        Conceived and shipped the GenAI Ask Expert assistant in the M365
+        Accelerator answering ~20 customer questions/day across 500K+
+        Microsoft customers using RAG over Microsoft Learn/YouTube via Azure
+        AI Search, Semantic Kernel agents, and Microsoft Graph.
 
   ml_data:
     - id: ml-automation-framework
@@ -125,8 +131,9 @@ experience_evidence:
     - id: ml-predictive-m365
       summary: Predictive analytics for Microsoft M365 engineering
       details: >
-        Python, Azure ML, Azure SQL, Azure Data Factory, and SSAS powering
-        predictive analytics for M365 engineering.
+        Led 45 predictive AI models converting stakeholder requirements into
+        precision-targeted outreach lists; models associated with tens of
+        millions of yearly MAU gains and +$30–100M causal incremental revenue.
     - id: ml-timeseries
       summary: Time-series forecasting in production
       details: Greykite/SilverKite and Prophet deployed in containerized services.
@@ -148,22 +155,34 @@ experience_evidence:
 
   products:
     - id: prod-app-guardian
-      summary: App Guardian monitoring platform
+      summary: App Guardian monitoring platform (Aon Intelligence)
       details: >
         Full-stack app/infrastructure monitoring with configurable collectors,
         health rollups, and directive-driven agent escalation to email, chat,
         webhooks, ITSM, Azure DevOps, and Event Grid. React 18, TypeScript,
         FastAPI, PostgreSQL, Playwright, Docker Compose, Azure AI Foundry.
+        Built as Independent Contractor (1099) for Aon Intelligence, 2026–Present.
+    - id: prod-aptiva-transcribe
+      summary: Aptiva Transcribe speech AI
+      details: >
+        AI speech/audio transcription tooling for the Aon Intelligence practice
+        (Independent Contractor 1099, 2026–Present).
+    - id: prod-vault-plugins
+      summary: cursor-vault-plugins secret security
+      details: >
+        Bitwarden + Azure Key Vault Cursor plugins that place credentials
+        without exposing values to the agent—MCP tools return metadata only;
+        fail-closed shell/read hooks block vault CLI leaks.
     - id: prod-youtube-pipeline
       summary: ai-youtube-generator content pipeline
       details: >
-        Local-first long-form video + Shorts pipeline with review workflow and
+        AI content pipeline for long-form video + Shorts with review workflow and
         human approval gate. FastAPI, RQ/Redis, PostgreSQL, Next.js, ffmpeg.
     - id: prod-spreadsheet-app
       summary: spreadsheet-to-app
       details: >
-        CSV/Excel upload/edit app with Azure OpenAI report suggestions.
-        Next.js, Drizzle, PostgreSQL, Docker.
+        CSV/Excel upload/edit app with Azure OpenAI / Azure AI Foundry report
+        suggestions. Next.js, Drizzle, PostgreSQL, Docker.
     - id: prod-job-app-generator
       summary: ai-job-application-generator
       details: >
@@ -172,8 +191,8 @@ experience_evidence:
     - id: prod-food-calorie
       summary: food-calorie-app MVP
       details: >
-        Photo food analysis and nutrition tracking monorepo. FastAPI,
-        Expo/React Native, Azure Foundry, FatSecret OAuth, RevenueCat.
+        AI vision food analysis via Azure AI Foundry; meal CRUD and nutrition
+        totals. FastAPI, Expo/React Native, SQLite.
     - id: prod-portfolio
       summary: pw-website portfolio
       details: Next.js 15 / React 19 port of legacy ASP.NET MVC site with FastAPI backend.
@@ -189,6 +208,16 @@ experience_evidence:
       details: >
         Automated a VBA reporting process at Mercer, reducing turnaround from
         more than one month to 15 minutes.
+    - id: impact-accelerator-expert
+      summary: Accelerator Expert ~20 Q/day across 500K+ customers
+      details: >
+        Production GenAI assistant answering ~20 customer questions/day
+        deployed across 500K+ Microsoft customers.
+    - id: impact-predictive-revenue
+      summary: Predictive models MAU and causal revenue
+      details: >
+        45 predictive models associated with tens of millions yearly MAU and
+        +$30–100M causal incremental revenue.
 
   credentials:
     - id: cert-ai-102
@@ -215,9 +244,12 @@ experience_evidence:
         Saturday speaker, Louisville .NET and LouMug participant.
 
 narrative_notes: |
-  15+ years at Cloudfit Software (formerly Composable Systems LLC), a
-  Microsoft vendor, delivering across healthcare, retail, manufacturing,
-  government-related, and M365 engineering environments. Strength: turning
-  ambiguous business problems into secure, production-ready data products,
-  dashboards, LLM workflows, and automation platforms. Resume upload files:
+  Independent Contractor (1099) at Aon Intelligence (2026–Present) building
+  App Guardian, Aptiva Transcribe, and AonHost templates. Prior 15+ years at
+  Cloudfit Software (formerly Composable Systems LLC), a Microsoft vendor
+  (W-2 engagement — not contractor wording), delivering across healthcare,
+  retail, manufacturing, government-related, and M365 engineering environments.
+  Strength: turning ambiguous business problems into secure, production-ready
+  data products, dashboards, LLM workflows, and automation platforms.
+  Resume upload files:
   C:\Users\pwilk\OneDrive\Resumes\Phillip_Wilkins_Resume_AI_Solutions_GenAI.pdf/.docx
